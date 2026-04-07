@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}로그인 - AutoBlog{% endblock %}
+{% block body %}
+<div class="login-container">
+    <div class="login-box">
+        <h1>AutoBlog</h1>
+        <p>멀티 병원 블로그 자동 생성 플랫폼</p>
+        <form id="loginForm">
+            <input type="password" id="password" placeholder="비밀번호" autocomplete="current-password">
+            <button type="submit">로그인</button>
+        </form>
+        <div id="loginError" class="error" style="display:none;"></div>
+    </div>
+</div>
+<script>
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pw = document.getElementById('password').value;
+    const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({password: pw})
+    });
+    if (res.ok) {
+        window.location.href = '/';
+    } else {
+        const err = document.getElementById('loginError');
+        err.textContent = '비밀번호가 틀립니다.';
+        err.style.display = 'block';
+    }
+});
+</script>
+{% endblock %}

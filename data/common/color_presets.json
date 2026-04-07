@@ -1,0 +1,33 @@
+{
+  "presets": [
+    {
+      "id": "red_yellow",
+      "name": "빨강+노랑",
+      "client": "본큐어 익명 · 불광",
+      "accent_color": "#ba0000",
+      "highlight_color": "#fff8b2"
+    },
+    {
+      "id": "red_salmon",
+      "name": "빨강+연분홍",
+      "client": "리움",
+      "accent_color": "#ba0000",
+      "highlight_color": "#ffe3c8"
+    },
+    {
+      "id": "blue_mint",
+      "name": "파랑+민트",
+      "client": "룬피부과",
+      "accent_color": "#0078cb",
+      "highlight_color": "#b0f1ff"
+    },
+    {
+      "id": "green_yellow",
+      "name": "초록+노랑",
+      "client": "세종바른",
+      "accent_color": "#007433",
+      "highlight_color": "#fff8b2"
+    }
+  ],
+  "_comment": "accent_color = 강조 글자색, highlight_color = 하이라이트 배경색. 새 고객사 색상 추가 시 이 배열에 항목 추가."
+}

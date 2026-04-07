@@ -1,0 +1,451 @@
+{% extends "base.html" %}
+{% block title %}블로그 HTML 디자인 변환기{% endblock %}
+{% block head %}
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f2f5; }
+
+.top-header {
+    background: #1a1a2e; color: #fff; padding: 20px 32px;
+    display: flex; justify-content: space-between; align-items: center;
+}
+.top-header h1 { font-size: 20px; font-weight: 700; }
+.top-header .sub { font-size: 12px; color: #8892b0; margin-top: 4px; }
+
+/* 옵션 바 (드롭다운) */
+.option-bar {
+    background: #fff; padding: 10px 32px; border-bottom: 1px solid #e0e0e0;
+    display: flex; gap: 12px;
+}
+.dropdown-wrap { position: relative; }
+.dropdown-toggle {
+    display: flex; align-items: center; gap: 8px; padding: 8px 14px;
+    border: 1px solid #ddd; border-radius: 6px; background: #fff;
+    cursor: pointer; font-size: 13px; color: #333; min-width: 200px;
+}
+.dropdown-toggle:hover { border-color: #999; }
+.dropdown-label {
+    font-size: 11px; font-weight: 700; color: #fff; background: #555;
+    padding: 2px 6px; border-radius: 3px; white-space: nowrap;
+}
+.dropdown-value { flex: 1; font-size: 12px; color: #333; }
+.dropdown-value small { color: #999; margin-left: 4px; }
+.dropdown-arrow { font-size: 10px; color: #999; }
+.dropdown-menu {
+    display: none; position: absolute; top: 100%; left: 0; margin-top: 4px;
+    background: #fff; border: 1px solid #ddd; border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12); z-index: 100;
+    min-width: 100%; overflow: hidden;
+}
+.dropdown-menu.open { display: block; }
+.dropdown-item {
+    padding: 10px 16px; cursor: pointer; border-bottom: 1px solid #f0f0f0;
+    transition: background 0.15s;
+}
+.dropdown-item:last-child { border-bottom: none; }
+.dropdown-item:hover { background: #f5f8ff; }
+.dropdown-item.active { background: #e8f4fd; }
+.dropdown-item strong { font-size: 13px; color: #333; }
+.dropdown-item span { font-size: 12px; color: #666; }
+.dropdown-item { display: flex; justify-content: space-between; align-items: center; }
+.style-ex { font-size: 11px; color: #aaa; white-space: nowrap; margin-left: 12px; }
+.dropdown-item .color-dot {
+    display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 6px;
+}
+.dropdown-item .color-dot span {
+    width: 12px; height: 12px; border-radius: 3px; display: inline-block;
+    border: 1px solid rgba(0,0,0,0.15); font-size: 0;
+}
+
+/* 메인 레이아웃 */
+.main-container { display: flex; height: calc(100vh - 120px); }
+
+/* 좌측: 입력 */
+.input-panel { width: 45%; display: flex; flex-direction: column; border-right: 2px solid #e0e0e0; }
+.panel-header {
+    padding: 14px 20px; display: flex; justify-content: space-between; align-items: center;
+}
+.input-panel .panel-header { background: #2c3e50; color: #fff; }
+.panel-header h2 { font-size: 16px; }
+.panel-header .desc { font-size: 11px; color: #bdc3c7; }
+
+#input-text {
+    flex: 1; padding: 20px; border: none; outline: none; resize: none;
+    font-family: 'Pretendard', -apple-system, sans-serif; font-size: 14px; line-height: 1.8;
+    background: #fafafa; color: #333;
+}
+
+.convert-bar {
+    padding: 12px 20px; background: #fff; border-top: 1px solid #e0e0e0;
+    display: flex; justify-content: space-between; align-items: center;
+}
+.btn-convert {
+    padding: 12px 40px; background: #0078cb; color: #fff; border: none;
+    border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer;
+    transition: all 0.2s;
+}
+.btn-convert:hover { background: #005fa3; }
+.btn-convert:disabled { background: #ccc; cursor: not-allowed; }
+.btn-convert.loading { background: #666; }
+.token-info { font-size: 12px; color: #888; }
+
+/* 우측: 출력 */
+.output-panel { width: 55%; display: flex; flex-direction: column; }
+.output-panel .panel-header { background: #27ae60; color: #fff; }
+
+.tab-bar {
+    display: flex; background: #f5f5f5; border-bottom: 1px solid #e0e0e0;
+}
+.tab-btn {
+    padding: 10px 24px; border: none; background: none; cursor: pointer;
+    font-size: 13px; font-weight: 600; color: #888; border-bottom: 3px solid transparent;
+}
+.tab-btn.active { color: #27ae60; border-bottom-color: #27ae60; }
+
+.output-content { flex: 1; overflow: auto; position: relative; }
+
+#render-area {
+    display: block; padding: 40px 20px; background: #fff; min-height: 100%;
+}
+#render-area .se-main-container { max-width: 800px; margin: 0 auto; width: 100%; }
+#render-area .se-component { display: block; }
+#render-area .se-component-content { display: block; }
+#render-area .se-section { display: block; }
+#render-area .se-module { display: block; }
+#render-area .se-text-paragraph { margin: 0; padding: 0; }
+#render-area .photo-placeholder { text-align: center; color: #999; padding: 10px 0; font-size: 14px; }
+#render-area .se-quotation-container { display: block; padding: 20px 0; margin: 0; }
+#render-area .se-quotation.se-l-default .se-quotation-container { padding: 31px 0; }
+#render-area .se-quotation.se-l-default .se-quotation-container::before {
+    content: "\201C"; display: block; text-align: center; font-size: 28px;
+    line-height: 16px; height: 16px; color: #bbb; font-family: Georgia, serif; margin: 0 auto;
+}
+#render-area .se-quotation.se-l-default .se-quotation-container::after {
+    content: "\201D"; display: block; text-align: center; font-size: 28px;
+    line-height: 16px; height: 16px; color: #bbb; font-family: Georgia, serif; margin: 0 auto;
+}
+#render-area .se-quotation.se-l-quotation_line .se-quotation-container {
+    padding: 16px 20px 16px 24px; border-left: 4px solid #888;
+}
+#render-area .se-quotation.se-l-quotation_line .se-quotation-container::before { display: none; }
+#render-area .se-quotation.se-l-quotation_line .se-quotation-container::after { display: none; }
+#render-area .se-quotation.se-l-quotation_underline .se-quotation-container {
+    padding: 16px 0; border-bottom: 2px solid #333;
+}
+#render-area .se-quotation.se-l-quotation_underline .se-quotation-container::before { display: none; }
+#render-area .se-quotation.se-l-quotation_underline .se-quotation-container::after { display: none; }
+#render-area .se-hr { border: none; border-top: 1px solid #ddd; margin: 20px 0; }
+#render-area .se-l-line3 .se-hr { border-top: 3px double #ccc; }
+#render-area script { display: none; }
+
+#raw-code {
+    display: none; padding: 20px; background: #1e1e1e; color: #d4d4d4;
+    font-family: 'D2Coding', 'Nanum Gothic Coding', monospace; font-size: 12px;
+    line-height: 1.6; white-space: pre-wrap; word-break: break-all; min-height: 100%;
+}
+
+.empty-msg { color: #aaa; text-align: center; padding: 80px 20px; font-size: 15px; line-height: 1.8; }
+
+.btn-group { display: flex; gap: 8px; }
+.btn {
+    padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer;
+    font-size: 13px; font-weight: 600; transition: all 0.2s;
+}
+.btn-open { background: #fff; color: #27ae60; }
+.btn-open:hover { background: #e8f5e9; }
+.btn-copy { background: rgba(255,255,255,0.2); color: #fff; }
+.btn-copy:hover { background: rgba(255,255,255,0.3); }
+.btn.copied { background: #c8e6c9; color: #2e7d32; }
+
+/* 로딩 */
+.loading-overlay {
+    display: none; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(255,255,255,0.9); z-index: 10;
+    justify-content: center; align-items: center; flex-direction: column;
+}
+.loading-overlay.show { display: flex; }
+.spinner {
+    width: 48px; height: 48px; border: 4px solid #e0e0e0; border-top: 4px solid #0078cb;
+    border-radius: 50%; animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { margin-top: 16px; color: #666; font-size: 14px; }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="top-header">
+    <div>
+        <h1>블로그 HTML 디자인 변환기</h1>
+        <div class="sub">블로그 원고를 붙여넣고 스타일을 선택하면, 네이버 스마트에디터 호환 HTML로 변환합니다.</div>
+    </div>
+</div>
+
+<div class="option-bar">
+    <div class="dropdown-wrap">
+        <button class="dropdown-toggle" id="style-toggle" onclick="toggleDropdown('style')">
+            <span class="dropdown-label">스타일</span>
+            <span class="dropdown-value" id="style-value">중앙정렬 · 16px · 따옴표인용 · 빈줄2</span>
+            <span class="dropdown-arrow">&#9662;</span>
+        </button>
+        <div class="dropdown-menu" id="style-menu">
+            <div class="dropdown-item active" data-style="bonecure" onclick="pickStyle(this)">
+                <strong>중앙정렬 · 16px · 따옴표인용 · 빈줄2</strong><span class="style-ex">ex) 본큐어 익명</span>
+            </div>
+            <div class="dropdown-item" data-style="lium" onclick="pickStyle(this)">
+                <strong>좌측정렬 · 15px · 세로바부제목 · 구분선샌드위치 · 빈줄1</strong><span class="style-ex">ex) 리움</span>
+            </div>
+            <div class="dropdown-item" data-style="sejong" onclick="pickStyle(this)">
+                <strong>좌측정렬 · 19px · 밑줄소제목 · 빈줄2</strong><span class="style-ex">ex) 세종바른</span>
+            </div>
+            <div class="dropdown-item" data-style="bulgwang" onclick="pickStyle(this)">
+                <strong>좌측정렬 · 19px · 밑줄소제목 · 행간2.1 · CTA테이블 · 빈줄2</strong><span class="style-ex">ex) 불광</span>
+            </div>
+        </div>
+    </div>
+    <div class="dropdown-wrap">
+        <button class="dropdown-toggle" id="color-toggle" onclick="toggleDropdown('color')">
+            <span class="dropdown-label">색상</span>
+            <span class="dropdown-value" id="color-value">로딩중...</span>
+            <span class="dropdown-arrow">&#9662;</span>
+        </button>
+        <div class="dropdown-menu" id="color-menu"></div>
+    </div>
+</div>
+
+<div class="main-container">
+    <div class="input-panel">
+        <div class="panel-header">
+            <div>
+                <h2>블로그 원고 입력</h2>
+                <div class="desc">변환할 블로그 글 텍스트를 붙여넣으세요.</div>
+            </div>
+        </div>
+        <textarea id="input-text" placeholder="여기에 블로그 원고를 붙여넣으세요...
+
+예시:
+안녕하세요, 세종 바른한의원 대표원장 김대환입니다.
+
+교통사고 후 정형외과에서 검사를 받았는데
+이상이 없다는 결과가 나왔다면..."></textarea>
+        <div class="convert-bar">
+            <span class="token-info" id="token-info"></span>
+            <button class="btn-convert" id="btn-convert" onclick="convertHTML()">변환하기</button>
+        </div>
+    </div>
+
+    <div class="output-panel">
+        <div class="panel-header">
+            <h2>변환 결과</h2>
+            <div class="btn-group">
+                <button class="btn btn-open" onclick="openCopyWindow()">서식 복사 창 열기</button>
+                <button class="btn btn-copy" onclick="copyRawHTML()" id="btn-copy-raw">HTML 코드 복사</button>
+            </div>
+        </div>
+        <div class="tab-bar">
+            <button class="tab-btn active" onclick="switchTab('preview', this)">미리보기</button>
+            <button class="tab-btn" onclick="switchTab('code', this)">HTML 코드</button>
+        </div>
+        <div class="output-content">
+            <div class="loading-overlay" id="loading">
+                <div class="spinner"></div>
+                <div class="loading-text">변환 중... (20~60초 소요)</div>
+            </div>
+            <div id="render-area">
+                <div class="empty-msg">왼쪽에 블로그 원고를 입력하고<br>변환 버튼을 누르면 결과가 표시됩니다.</div>
+            </div>
+            <div id="raw-code"></div>
+        </div>
+    </div>
+</div>
+
+{% raw %}
+<script>
+(function() {
+    'use strict';
+
+    var currentStyle = 'bonecure';
+    var currentAccent = '#0078cb';
+    var currentHighlight = '#b0f1ff';
+    var lastHTML = '';
+
+    // 색상 프리셋 로드
+    fetch('/api/color-presets')
+        .then(function(res) { return res.json(); })
+        .then(function(presets) {
+            var menu = document.getElementById('color-menu');
+            presets.forEach(function(p, i) {
+                var item = document.createElement('div');
+                item.className = 'dropdown-item' + (i === 0 ? ' active' : '');
+                item.dataset.accent = p.accent_color;
+                item.dataset.highlight = p.highlight_color;
+                item.innerHTML = '<span class="color-dot"><span style="background:' + p.accent_color + '"></span><span style="background:' + p.highlight_color + '"></span></span>' + (p.client ? '<strong>' + p.client + '</strong> &nbsp; ' : '') + p.name;
+                item.onclick = function() { pickColor(item); };
+                menu.appendChild(item);
+            });
+            // 첫 번째 프리셋으로 초기화
+            if (presets.length > 0) {
+                var p = presets[0];
+                currentAccent = p.accent_color;
+                currentHighlight = p.highlight_color;
+                document.getElementById('color-value').innerHTML = '<span class="color-dot"><span style="background:' + p.accent_color + '"></span><span style="background:' + p.highlight_color + '"></span></span>' + (p.client ? '<strong>' + p.client + '</strong> &nbsp; ' : '') + p.name;
+            }
+        });
+
+    window.toggleDropdown = function(type) {
+        var menu = document.getElementById(type + '-menu');
+        var wasOpen = menu.classList.contains('open');
+        // 모든 드롭다운 닫기
+        document.querySelectorAll('.dropdown-menu').forEach(function(m) { m.classList.remove('open'); });
+        if (!wasOpen) menu.classList.add('open');
+    };
+
+    // 바깥 클릭 시 닫기
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.dropdown-wrap')) {
+            document.querySelectorAll('.dropdown-menu').forEach(function(m) { m.classList.remove('open'); });
+        }
+    });
+
+    window.pickStyle = function(item) {
+        document.querySelectorAll('#style-menu .dropdown-item').forEach(function(d) { d.classList.remove('active'); });
+        item.classList.add('active');
+        currentStyle = item.dataset.style;
+        document.getElementById('style-value').innerHTML = item.querySelector('strong').textContent + ' <small>' + item.querySelector('span').textContent + '</small>';
+        document.getElementById('style-menu').classList.remove('open');
+    };
+
+    window.pickColor = function(item) {
+        document.querySelectorAll('#color-menu .dropdown-item').forEach(function(d) { d.classList.remove('active'); });
+        item.classList.add('active');
+        currentAccent = item.dataset.accent;
+        currentHighlight = item.dataset.highlight;
+        document.getElementById('color-value').innerHTML = item.innerHTML;
+        document.getElementById('color-menu').classList.remove('open');
+    };
+
+    window.switchTab = function(tab, btn) {
+        document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        document.getElementById('render-area').style.display = tab === 'preview' ? 'block' : 'none';
+        document.getElementById('raw-code').style.display = tab === 'code' ? 'block' : 'none';
+    };
+
+    function sanitizeForPreview(html) {
+        return html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+    }
+
+    window.convertHTML = function() {
+        var text = document.getElementById('input-text').value.trim();
+        if (!text) { alert('블로그 원고를 입력해주세요.'); return; }
+
+        var btn = document.getElementById('btn-convert');
+        var loading = document.getElementById('loading');
+
+        btn.disabled = true;
+        btn.classList.add('loading');
+        btn.textContent = '변환 중...';
+        loading.classList.add('show');
+
+        // 이전 결과 초기화
+        lastHTML = '';
+        document.getElementById('render-area').innerHTML = '';
+        document.getElementById('raw-code').textContent = '';
+        document.getElementById('token-info').textContent = '';
+
+        fetch('/api/convert-html', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ style: currentStyle, text: text, accent_color: currentAccent, highlight_color: currentHighlight })
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+            if (data.error) {
+                alert('오류: ' + data.error);
+                return;
+            }
+
+            lastHTML = data.html;
+            document.getElementById('render-area').innerHTML = sanitizeForPreview(data.html);
+            document.getElementById('raw-code').textContent = data.html;
+
+            if (data.usage) {
+                document.getElementById('token-info').textContent =
+                    '입력: ' + data.usage.input_tokens.toLocaleString() + ' / 출력: ' + data.usage.output_tokens.toLocaleString() + ' 토큰';
+            }
+        })
+        .catch(function(err) { alert('요청 실패: ' + err.message); })
+        .finally(function() {
+            btn.disabled = false;
+            btn.classList.remove('loading');
+            btn.textContent = '변환하기';
+            loading.classList.remove('show');
+        });
+    };
+
+    window.copyRawHTML = function() {
+        if (!lastHTML) { alert('먼저 변환을 실행해주세요.'); return; }
+        navigator.clipboard.writeText(lastHTML).then(function() {
+            var btn = document.getElementById('btn-copy-raw');
+            btn.textContent = '복사 완료!';
+            btn.classList.add('copied');
+            setTimeout(function() { btn.textContent = 'HTML 코드 복사'; btn.classList.remove('copied'); }, 2000);
+        });
+    };
+
+    window.openCopyWindow = function() {
+        if (!lastHTML) { alert('먼저 변환을 실행해주세요.'); return; }
+
+        var previewHTML = sanitizeForPreview(lastHTML);
+        var w = window.open('', '_blank', 'width=860,height=800,scrollbars=yes');
+
+        var styles = [
+            '* { margin: 0; padding: 0; box-sizing: border-box; }',
+            'body { background: #f5f5f5; }',
+            '.top-bar { position: sticky; top: 0; z-index: 10; background: #27ae60; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }',
+            '.top-bar h3 { font-size: 16px; font-weight: 600; }',
+            '.top-bar .steps { font-size: 13px; opacity: 0.9; margin-top: 4px; }',
+            '.top-bar button { padding: 10px 20px; border: none; border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer; }',
+            '.btn-select { background: #fff; color: #27ae60; }',
+            '.btn-done { background: rgba(255,255,255,0.2); color: #fff; display: none; }',
+            '#blog-content { max-width: 800px; margin: 0 auto; padding: 40px 20px; background: #fff; min-height: calc(100vh - 70px); }',
+            '.se-main-container { width: 100%; }',
+            '.se-component { display: block; }',
+            '.se-component-content { display: block; }',
+            '.se-section { display: block; }',
+            '.se-module { display: block; }',
+            '.se-text-paragraph { margin: 0; padding: 0; }',
+            '.photo-placeholder { text-align: center; color: #999; padding: 10px 0; font-size: 14px; }',
+            '.se-quotation-container { display: block; padding: 20px 0; margin: 0; }',
+            '.se-quotation.se-l-default .se-quotation-container { padding: 31px 0; }',
+            '.se-quotation.se-l-default .se-quotation-container::before { content: "\\201C"; display: block; text-align: center; font-size: 28px; line-height: 16px; height: 16px; color: #bbb; font-family: Georgia, serif; margin: 0 auto; }',
+            '.se-quotation.se-l-default .se-quotation-container::after { content: "\\201D"; display: block; text-align: center; font-size: 28px; line-height: 16px; height: 16px; color: #bbb; font-family: Georgia, serif; margin: 0 auto; }',
+            '.se-quotation.se-l-quotation_line .se-quotation-container { padding: 16px 20px 16px 24px; border-left: 4px solid #888; }',
+            '.se-quotation.se-l-quotation_line .se-quotation-container::before { display: none; }',
+            '.se-quotation.se-l-quotation_line .se-quotation-container::after { display: none; }',
+            '.se-quotation.se-l-quotation_underline .se-quotation-container { padding: 16px 0; border-bottom: 2px solid #333; }',
+            '.se-quotation.se-l-quotation_underline .se-quotation-container::before { display: none; }',
+            '.se-quotation.se-l-quotation_underline .se-quotation-container::after { display: none; }',
+            '.se-hr { border: none; border-top: 1px solid #ddd; margin: 20px 0; }',
+            '.se-l-line3 .se-hr { border-top: 3px double #ccc; }',
+            '.selected-highlight { outline: 3px solid #27ae60; outline-offset: 4px; border-radius: 4px; }'
+        ].join('\n');
+
+        w.document.write('<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8">');
+        w.document.write('<title>서식 복사 - 네이버 에디터에 붙여넣기</title>');
+        w.document.write('<style>' + styles + '</style></head><body>');
+        w.document.write('<div class="top-bar"><div><h3>서식 복사 - 네이버 스마트에디터 붙여넣기용</h3>');
+        w.document.write('<div class="steps">1. [전체 선택 + 복사] 클릭 → 2. 네이버 스마트에디터에서 Ctrl+V (Cmd+V)</div></div>');
+        w.document.write('<div><button class="btn-select" id="btnSelect" onclick="selectAndCopy()">전체 선택 + 복사</button>');
+        w.document.write('<button class="btn-done" id="btnDone">복사 완료!</button></div></div>');
+        w.document.write('<div id="blog-content">' + previewHTML + '</div>');
+        w.document.write('<' + 'script>');
+        w.document.write('function selectAndCopy(){var c=document.getElementById("blog-content");var r=document.createRange();r.selectNodeContents(c);var s=window.getSelection();s.removeAllRanges();s.addRange(r);document.execCommand("copy");c.classList.add("selected-highlight");document.getElementById("btnSelect").style.display="none";document.getElementById("btnDone").style.display="inline-block";setTimeout(function(){document.getElementById("btnSelect").style.display="inline-block";document.getElementById("btnDone").style.display="none";c.classList.remove("selected-highlight");s.removeAllRanges();},3000);}');
+        w.document.write('<' + '/script>');
+        w.document.write('</body></html>');
+        w.document.close();
+    };
+})();
+</script>
+{% endraw %}
+{% endblock %}
